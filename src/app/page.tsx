@@ -71,9 +71,7 @@ export default async function Home() {
             <div className="step">
               <span className="step__num">01</span>
               <h3>Sign in with GitHub</h3>
-              <p>
-                Install the SkelPro app on the repos that hold your templates. <code>SKeletons</code> is a good default.
-              </p>
+              <p>Then choose the repo that holds your templates, or create one. Any repo and any name work.</p>
               <span className="step__quip">No new password to bury.</span>
             </div>
             <div className="step">

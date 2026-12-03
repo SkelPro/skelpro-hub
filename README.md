@@ -2,7 +2,7 @@
 
 A site for finding SkelPro templates that developers keep in their own GitHub repos.
 
-- Templates live in `templates/*.json` in **any repo** the developer installs the SkelPro GitHub App on. `SKeletons` is only the suggested default name.
+- Templates live in `templates/*.json` in **any repo** the developer chooses when they install the SkelPro GitHub App. Any name works.
 - The repo's GitHub visibility decides who sees a template: templates in a public repo are public, and templates in a private repo need a passcode.
 - A template name must be unique per owner across their repos, so `@owner/name` points to one file. If two repos use the same name, the first repo (sorted by name) is kept and the other is skipped with a warning.
 - The hub stores no templates. It keeps a small index (owner, name, branches, commit SHAs) and links to GitHub.
@@ -45,11 +45,14 @@ Everything goes through the `HubIndex` interface in `src/lib/store.ts`. The prod
 
 1. Create a GitHub App:
    - Callback URL: `<HUB_URL>/api/auth/callback`
+   - Setup URL (optional): `<HUB_URL>/api/auth/github`, with **Redirect on update** ticked. After someone chooses or changes repos on GitHub, this signs them in again so `/setup` shows the repos they picked.
    - Permission: Repository → Contents: read
    - Webhook: push, create and delete events
 2. Copy `.env.example` to `.env.local` and fill it in.
 
 Sign-in uses the App's user authorization. The session is an HMAC-signed cookie, and the GitHub token is not kept.
+
+The flow is: **Continue with GitHub** → **Choose a repo** (GitHub's install screen, where the user picks any repo) → `/setup` shows "Ready to share" with the repos they picked. At sign-in, the callback asks GitHub for the user's installation of the App and its repos (`GET /user/installations`), and keeps their names in the session cookie.
 
 ## Design
 

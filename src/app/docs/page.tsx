@@ -368,17 +368,19 @@ Next steps:
             <p>The Hub doesn&rsquo;t store your templates. Your templates stay in your GitHub repos, and the Hub links to them. To publish:</p>
             <ol className="doc__steps">
               <li>
-                <h3>Sign in and pick your repos</h3>
+                <h3>Sign in and choose a repo</h3>
                 <p>
+                  Select <strong>Continue with GitHub</strong> on the{" "}
                   <Link className="link" href="/signin">
-                    Sign in with GitHub
+                    sign-in page
                   </Link>
-                  . Then install the SkelPro GitHub app on the repos that hold your templates. Any repo works. If you&rsquo;re starting
-                  fresh, call it <code>SKeletons</code>.
+                  . Then select <strong>Choose a repo</strong> and pick the repo that holds your templates. Any repo and any name work.
+                  If you don&rsquo;t have a repo yet, select <strong>Create a new repo</strong> first.
                 </p>
                 <p>
                   The repo&rsquo;s GitHub visibility decides who sees a template: templates in a public repo are public, and templates in
-                  a private repo need a passcode. Template names must be unique across your repos.
+                  a private repo stay private. If you choose more than one repo, give each template a name you haven&rsquo;t used in
+                  the other repos.
                 </p>
               </li>
               <li>

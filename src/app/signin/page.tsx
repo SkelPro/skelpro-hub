@@ -23,7 +23,9 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         <BoneIcon size={26} />
       </span>
       <h1 className="page-title">Join the skeleton crew</h1>
-      <p className="lede">Sign in with GitHub to share your skeletons. No new password to bury, and your templates stay in your repos.</p>
+      <p className="lede">
+        Continue with GitHub, choose the repo that holds your templates, and they&rsquo;re ready to share. No new password to bury.
+      </p>
 
       <div className="auth">
         {error && ERRORS[error] && (
@@ -45,7 +47,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
             <CheckIcon className="red" /> Reads your username and avatar
           </li>
           <li>
-            <CheckIcon className="red" /> Only touches the repos you choose
+            <CheckIcon className="red" /> Only reads the repo you choose
           </li>
           <li>
             <CheckIcon className="red" /> Never your other repos, email or code
