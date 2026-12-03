@@ -1,85 +1,107 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { installUrl } from "@/lib/github";
+import { CheckIcon, GitHubIcon, LockIcon } from "@/components/Icons";
+import { installationSettingsUrl, installUrl } from "@/lib/github";
 import { getSession } from "@/lib/session";
 import { hub } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Set up" };
 
+/** Opens GitHub's new-repo form. The name is only a suggestion; any name works. */
+const NEW_REPO_URL = `https://github.com/new?name=skeletons&description=${encodeURIComponent("SkelPro templates")}`;
+
 export default async function Setup() {
   const session = await getSession();
   if (!session) redirect("/signin");
 
-  const mine = await hub.byOwner(session.login);
+  const repos = session.repos ?? [];
   const install = installUrl();
-  const newRepo = (name: string, visibility: "public" | "private") =>
-    `https://github.com/new?name=${name}&visibility=${visibility}&description=${encodeURIComponent("SkelPro templates")}`;
+
+  if (repos.length && session.installationId) {
+    const mine = await hub.byOwner(session.login);
+    return (
+      <section className="wrap center-page">
+        <span className="icon-badge">
+          <CheckIcon size={26} />
+        </span>
+        <span className="eyebrow">You&rsquo;re set up, @{session.login}</span>
+        <h1 className="page-title">Ready to share</h1>
+        <p className="lede">
+          SkelPro reads templates from {repos.length === 1 ? "this repo" : "these repos"}. Put each template in a{" "}
+          <code>templates/</code> folder and push.
+        </p>
+
+        <ul className="repo-list" aria-label="Your template repos">
+          {repos.map((r) => (
+            <li key={r.name}>
+              <a href={`https://github.com/${session.login}/${r.name}`} className="repo-list__name">
+                <GitHubIcon size={15} /> {session.login}/{r.name}
+              </a>
+              <span className={`tag ${r.private ? "tag--red" : ""}`}>
+                {r.private && <LockIcon size={11} />} {r.private ? "private" : "public"}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="setup-actions">
+          <Link href={`/@${session.login}`} className="btn">
+            {mine.length ? `Your ${mine.length} template${mine.length === 1 ? "" : "s"}` : "Your profile"}
+          </Link>
+          <a href={installationSettingsUrl(session.installationId)} className="btn btn--outline">
+            Change repos
+          </a>
+          <form action="/api/auth/signout" method="post">
+            <button type="submit" className="btn btn--outline">
+              Sign out
+            </button>
+          </form>
+        </div>
+        <p className="muted small">Templates in a public repo are shared with everyone. Templates in a private repo stay private.</p>
+      </section>
+    );
+  }
 
   return (
     <section className="wrap center-page">
       <span className="eyebrow">Welcome, @{session.login}</span>
-      <h1 className="page-title">Build your boneyard</h1>
-      <p className="lede">Any repo can be a boneyard. Three steps and your skeletons are on the hub.</p>
+      <h1 className="page-title">Choose your templates repo</h1>
+      <p className="lede">
+        Pick the GitHub repo that holds your templates. Any repo and any name work. Don&rsquo;t have one yet? Create it first, then
+        choose it.
+      </p>
 
-      <ol className="timeline" style={{ marginTop: 16 }}>
-        <li>
-          <span className="step__num">01</span>
-          <h3>Pick a repo, or create one</h3>
-          <p>
-            Use any repo with a <code>templates/</code> folder. Public repo = public skeletons; private repo = skeletons in the
-            closet. Starting fresh? Create one:
-          </p>
-          <div className="actions">
-            <a className="btn btn--sm" href={newRepo("SKeletons", "public")}>
-              Create SKeletons
-            </a>
-            <a className="btn btn--outline btn--sm" href={newRepo("SKeletons-private", "private")}>
-              Create a private repo
-            </a>
-          </div>
-        </li>
-        <li>
-          <span className="step__num">02</span>
-          <h3>Install the SkelPro app</h3>
-          <p>
-            Choose <strong>Only select repositories</strong> and pick the repos that hold your templates. The hub re-indexes on
-            every push.
-          </p>
-          <div className="actions">
-            {install ? (
-              <a className="btn btn--red btn--sm" href={install}>
-                Install the app
-              </a>
-            ) : (
-              <span className="muted small">The app isn&rsquo;t configured on this server yet.</span>
-            )}
-          </div>
-        </li>
-        <li>
-          <span className="step__num">03</span>
-          <h3>Publish a skeleton</h3>
-          <p>
-            Put each template file in the repo&rsquo;s <code>templates/</code> folder, such as <code>templates/node-api.json</code>,
-            and push. Publishing straight from the CLI is coming soon.
-          </p>
-          <p className="muted small" style={{ marginTop: 8 }}>
-            Give each template a name you haven&rsquo;t used in your other repos. If two repos have the same name, the hub keeps the
-            one in the repo that comes first alphabetically and skips the other.
-          </p>
-        </li>
-      </ol>
-
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
-        <Link href={`/@${session.login}`} className="btn">
-          {mine.length ? `Your ${mine.length} skeletons` : "Your profile"}
-        </Link>
-        <form action="/api/auth/signout" method="post">
-          <button type="submit" className="btn btn--outline">
-            Sign out
-          </button>
-        </form>
+      <div className="setup-actions">
+        {install ? (
+          <a className="btn btn--red" href={install}>
+            <GitHubIcon /> Choose a repo
+          </a>
+        ) : (
+          <span className="btn" aria-disabled="true">
+            <GitHubIcon /> Choose a repo
+          </span>
+        )}
+        <a className="btn btn--outline" href={NEW_REPO_URL}>
+          Create a new repo
+        </a>
       </div>
+      {!install && <p className="muted small">The SkelPro GitHub App isn&rsquo;t configured on this server yet.</p>}
+
+      <p className="muted small" style={{ maxWidth: "52ch" }}>
+        On GitHub, select <strong>Only select repositories</strong> and pick your repo. SkelPro brings you back here. Already chose
+        one?{" "}
+        <a className="link" href="/api/auth/github">
+          Refresh
+        </a>
+        .
+      </p>
+
+      <form action="/api/auth/signout" method="post">
+        <button type="submit" className="btn btn--outline btn--sm">
+          Sign out
+        </button>
+      </form>
     </section>
   );
 }

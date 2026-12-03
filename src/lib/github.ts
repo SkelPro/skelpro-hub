@@ -48,11 +48,48 @@ export async function exchangeCode(code: string): Promise<string> {
   return data.access_token;
 }
 
-export async function fetchUser(token: string): Promise<{ login: string; id: number; avatar_url: string }> {
-  const res = await fetch("https://api.github.com/user", {
+async function ghGet<T>(token: string, path: string): Promise<T> {
+  const res = await fetch(`https://api.github.com${path}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": "skelpro-hub" },
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`GitHub /user failed: ${res.status}`);
-  return res.json();
+  if (!res.ok) throw new Error(`GitHub ${path} failed: ${res.status}`);
+  return res.json() as Promise<T>;
 }
+
+export function fetchUser(token: string): Promise<{ login: string; id: number; avatar_url: string }> {
+  return ghGet(token, "/user");
+}
+
+/** A repo the user gave the SkelPro App access to. */
+export interface ChosenRepo {
+  name: string;
+  private: boolean;
+}
+
+export interface Installation {
+  id: number;
+  repos: ChosenRepo[];
+}
+
+/**
+ * The user's own installation of the App and the repos they picked for it.
+ * A GitHub App user token only sees this App's installations, so no app id
+ * check is needed. Undefined when the App isn't installed on their account yet.
+ */
+export async function fetchInstallation(token: string, login: string): Promise<Installation | undefined> {
+  const { installations } = await ghGet<{ installations: { id: number; account: { login: string } | null }[] }>(
+    token,
+    "/user/installations?per_page=100",
+  );
+  const mine = installations.find((i) => i.account?.login.toLowerCase() === login.toLowerCase());
+  if (!mine) return undefined;
+  const { repositories } = await ghGet<{ repositories: { name: string; private: boolean }[] }>(
+    token,
+    `/user/installations/${mine.id}/repositories?per_page=100`,
+  );
+  return { id: mine.id, repos: repositories.map((r) => ({ name: r.name, private: r.private })) };
+}
+
+/** GitHub's page for changing which repos the App can read. */
+export const installationSettingsUrl = (id: number) => `https://github.com/settings/installations/${id}`;

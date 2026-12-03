@@ -9,6 +9,10 @@ export interface Session {
   login: string;
   id: number;
   avatar: string;
+  /** The user's SkelPro App installation, if they've chosen repos yet. Refreshed on every sign-in. */
+  installationId?: number;
+  /** Repos the user chose for templates, by name. */
+  repos?: { name: string; private: boolean }[];
   exp: number;
 }
 
