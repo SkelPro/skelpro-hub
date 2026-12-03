@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GitHubIcon, LockIcon } from "@/components/Icons";
 import { TemplateCard } from "@/components/TemplateCard";
+import Link from "next/link";
+import { getSession } from "@/lib/session";
 import { hub } from "@/lib/store";
 
 type Params = Promise<{ owner: string }>;
@@ -15,9 +17,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function OwnerPage({ params }: { params: Params }) {
   const owner = clean((await params).owner);
   const templates = await hub.byOwner(owner);
-  if (!templates.length) notFound();
+  // Your own profile always shows, so you can see why it's empty. Others get a 404 until they have templates.
+  const session = await getSession();
+  const isMe = session?.login.toLowerCase() === owner.toLowerCase();
+  if (!templates.length && !isMe) notFound();
 
-  const login = templates[0].owner;
+  const login = templates[0]?.owner ?? session!.login;
   const pub = templates.filter((t) => t.visibility === "public");
   const priv = templates.filter((t) => t.visibility === "private");
 
@@ -63,6 +68,15 @@ export default async function OwnerPage({ params }: { params: Params }) {
                   <TemplateCard key={e.name} entry={e} showOwner={false} />
                 ))}
               </div>
+            ) : isMe ? (
+              <p className="muted">
+                No public skeletons found yet. Add a template <code>.json</code> file to the <code>templates/</code> folder of a public
+                repo you chose, and push. New templates show up here within a minute.{" "}
+                <Link className="link" href="/setup">
+                  Check your repos
+                </Link>
+                .
+              </p>
             ) : (
               <p className="muted">No public skeletons yet. Just dust.</p>
             )}
