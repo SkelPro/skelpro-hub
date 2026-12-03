@@ -338,31 +338,28 @@ Next steps:
               them on the{" "}
               <Link className="link" href="/search">
                 templates page
-              </Link>{" "}
-              or search from the terminal.
+              </Link>
+              .
             </p>
-            <p>
-              The following commands find a template, create a project from it, and unlock a private template. The{" "}
-              <code>#a518c37</code> at the end of the template name pins the project to one commit, so the template can&rsquo;t change
-              after you review it.
-            </p>
-            <CodeBlock
-              code={`# find a template
-npx skelpro search api
-
-# create a project from a specific commit of the template
-npx skelpro create my-api @skelpro/node-api#a518c37
-
-# enter the passcode for a private template (needed once)
-npx skelpro unlock @team/acme-api`}
-            />
+            <p>To create a project from a public Hub template:</p>
+            <ol className="doc__list">
+              <li>Open the template&rsquo;s page.</li>
+              <li>
+                Copy the <strong>Command</strong>. It uses the template&rsquo;s pinned URL, which points to one commit, so the
+                template can&rsquo;t change after you review it.
+              </li>
+              <li>Run the command in your terminal.</li>
+            </ol>
+            <p>The copied command looks like this:</p>
+            <CodeBlock code={`npx -y skelpro create my-app https://raw.githubusercontent.com/<owner>/<repo>/<commit>/templates/<name>.json`} />
             <div className="notice">
               <span className="notice__title">
-                <SkullMark size={18} /> Coding agents ask before they write
+                <SkullMark size={18} /> Coming soon
               </span>
               <p>
-                When a coding agent uses a Hub template, the agent shows you the template&rsquo;s author and commit. The agent waits
-                for your approval before it writes any files.
+                The following commands aren&rsquo;t in SkelPro yet: <code>skelpro search</code> to find templates from the terminal,
+                short names such as <code>@skelpro/node-api</code>, and <code>skelpro unlock</code> for private templates. Until{" "}
+                <code>unlock</code> is released, private templates can&rsquo;t be downloaded from the Hub.
               </p>
             </div>
           </Section>

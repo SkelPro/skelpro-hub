@@ -276,14 +276,10 @@ function Locked({ entry }: { entry: TemplateEntry }) {
         </span>
         <h2 className="section__title">This skeleton stays in the closet</h2>
         <p className="lede">
-          @{entry.owner} shares it with a passcode. Enter it once in your terminal. It&rsquo;s saved on your machine, so your agent never
-          sees it.
+          @{entry.owner} keeps it in a private repo. Unlocking private skeletons from the terminal is coming soon: you&rsquo;ll enter a
+          passcode once, and it stays on your machine so your agent never sees it.
         </p>
-        <div className="stack">
-          <CopyField label="1. Unlock" value={`npx skelpro unlock @${entry.owner}/${entry.name}`} dark />
-          <CopyField label="2. Raise it" value={`npx skelpro create my-app @${entry.owner}/${entry.name}`} dark />
-        </div>
-        <p className="muted small">No passcode? Ask @{entry.owner} to let you in.</p>
+        <p className="muted small">Need it now? Ask @{entry.owner} for access to the repo.</p>
       </div>
     </>
   );

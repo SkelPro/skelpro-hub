@@ -34,8 +34,15 @@ export function refSuffix(e: TemplateEntry, b: BranchInfo, pinned: boolean): str
   return b.branch === e.defaultBranch ? "" : `#${b.branch}`;
 }
 
-export function createCommand(e: TemplateEntry, b: BranchInfo, pinned: boolean): string {
-  return `npx -y skelpro create my-app @${e.owner}/${e.name}${refSuffix(e, b, pinned)}`;
+/**
+ * A create command that works with the current CLI: it passes the raw GitHub
+ * URL, which `skelpro create` already accepts. Pinned uses the commit SHA, so
+ * the template can't change after review. Public templates only; private ones
+ * need `skelpro unlock`, which isn't released yet.
+ * TODO: switch to `@owner/name${refSuffix(...)}` once the CLI resolves Hub names.
+ */
+export function createCommand(e: TemplateEntry, b: BranchInfo, pinned: boolean, project = "my-app"): string {
+  return `npx -y skelpro create ${project} ${rawUrl(e, pinned ? b.commitSha : b.branch)}`;
 }
 
 export function githubFileUrl(e: TemplateEntry, ref: string): string {
