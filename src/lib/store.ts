@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { githubIndexConfig, githubSnapshot } from "./github-index";
+import { toTemplateDoc } from "./template";
 import type { BranchInfo, OwnerSummary, TemplateDoc, TemplateEntry, Visibility } from "./types";
 
 /**
@@ -56,9 +58,6 @@ function summarize(doc: TemplateDoc): Pick<BranchInfo, "description" | "version"
   };
 }
 
-function isTemplate(x: unknown): x is TemplateDoc {
-  return typeof x === "object" && x !== null && typeof (x as TemplateDoc).files === "object";
-}
 
 interface SeedFile {
   entry: TemplateEntry;
@@ -101,13 +100,14 @@ class SeedIndex implements HubIndex {
           for (const file of names) {
             const abs = path.join(tplDir, file);
             const bytes = await fs.readFile(abs);
-            let doc: unknown;
+            let parsed: unknown;
             try {
-              doc = JSON.parse(bytes.toString("utf8"));
+              parsed = JSON.parse(bytes.toString("utf8"));
             } catch {
               continue; // The real indexer reports this to the owner instead.
             }
-            if (!isTemplate(doc)) continue;
+            const doc = toTemplateDoc(parsed); // v1 or v2, like the CLI
+    if (!doc) continue;
 
             const name = file.replace(/\.json$/, "");
             const key = `${owner.toLowerCase()}/${name.toLowerCase()}`;
@@ -172,11 +172,44 @@ class SeedIndex implements HubIndex {
     const item = (await this.load()).get(`${entry.owner.toLowerCase()}/${entry.name.toLowerCase()}`);
     const abs = item?.files.get(branch.commitSha);
     if (!abs) return undefined;
-    return JSON.parse(await fs.readFile(abs, "utf8")) as TemplateDoc;
+    return toTemplateDoc(JSON.parse(await fs.readFile(abs, "utf8")));
   }
 }
 
-export const hub: HubIndex = new SeedIndex();
+/** The live index: templates read from the repos people chose for the SkelPro App. */
+class GitHubIndex implements HubIndex {
+  async all() {
+    return [...(await githubSnapshot()).values()].map((t) => t.entry);
+  }
+
+  async get(owner: string, name: string) {
+    return (await githubSnapshot()).get(`${owner.toLowerCase()}/${name.toLowerCase()}`)?.entry;
+  }
+
+  async byOwner(owner: string) {
+    const o = owner.toLowerCase();
+    return (await this.all()).filter((e) => e.owner.toLowerCase() === o).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async owners() {
+    const map = new Map<string, OwnerSummary>();
+    for (const e of await this.all()) {
+      const s = map.get(e.owner) ?? { login: e.owner, publicCount: 0, privateCount: 0 };
+      if (e.visibility === "public") s.publicCount++;
+      else s.privateCount++;
+      map.set(e.owner, s);
+    }
+    return [...map.values()];
+  }
+
+  async content(entry: TemplateEntry, branch: BranchInfo) {
+    if (entry.visibility !== "public") return undefined;
+    return (await githubSnapshot()).get(`${entry.owner.toLowerCase()}/${entry.name.toLowerCase()}`)?.docs.get(branch.commitSha);
+  }
+}
+
+/** Real repos when the App's private key is set; the demo data in data/seed otherwise. */
+export const hub: HubIndex = githubIndexConfig().ready ? new GitHubIndex() : new SeedIndex();
 
 /** Finds a branch by name, or by a commit SHA prefix of at least 7 characters. */
 export function resolveRef(entry: TemplateEntry, ref?: string | null): BranchInfo | undefined {

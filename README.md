@@ -39,7 +39,10 @@ The layout of `data/seed/<owner>/<repo>/<branch>/templates/<name>.json` mirrors 
 - A repo is private if it has `repo.json` containing `{ "private": true }`. This stands in for GitHub's repo setting. `demo/web-starters` shows that a repo with any name works.
 - In the demo, `skelpro/SKeletons/postgres` changes only `node-api`. So `node-api` gets a `postgres` branch, and the other templates on that branch are hidden.
 
-Everything goes through the `HubIndex` interface in `src/lib/store.ts`. The production version will implement that interface with KV (filled by the GitHub App webhook) and fetch template bytes from `raw.githubusercontent.com` at the pinned SHA. Pages don't need to change.
+Everything goes through the `HubIndex` interface in `src/lib/store.ts`. There are two versions:
+
+- **GitHub** (`src/lib/github-index.ts`), used when `GITHUB_APP_ID` and `GITHUB_APP_PRIVATE_KEY` are set. As the SkelPro App, it lists every installation, reads `templates/*.json` on the default branch of each repo people chose, and keeps the result in memory for 60 seconds. GitHub is the store; the hub has no database.
+- **Seed**, the demo data in `data/seed`, used otherwise.
 
 ## GitHub sign-in
 
@@ -64,7 +67,8 @@ The poster effect comes from the `Echo` component (`src/components/Echo.tsx`): h
 
 These follow the plan's build order:
 
-- KV-backed `HubIndex`, and the GitHub App webhook (`/api/github/webhook`) that indexes pushes.
+- Branch variants from GitHub: the live index reads only each repo's default branch.
+- If the number of users grows, move from live reads to the GitHub App webhook (`/api/github/webhook`) plus KV, so a cold start doesn't read every repo.
 - Private templates: a scrypt check against `skelpro-passcodes.json` in the private repo, rate limiting, and the raw endpoint.
 - Report button and owner removal.
 # skelpro-hub

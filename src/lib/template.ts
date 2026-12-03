@@ -17,6 +17,21 @@ function isObject(x: unknown): x is Record<string, unknown> {
  * folder, an object with `$content` is a conditional file, and keys may hold
  * nested paths like "src/routes/index.ts".
  */
+/**
+ * Reads a template file in either format, the same way the CLI does:
+ * - v2 has "skelpro": 2 and keeps the tree under "files".
+ * - v1 (anything without a "skelpro" key) is the file tree itself.
+ * Returns undefined for JSON that can't be a template (an array, a string...).
+ */
+export function toTemplateDoc(x: unknown): TemplateDoc | undefined {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return undefined;
+  const obj = x as Record<string, unknown>;
+  if ("skelpro" in obj) {
+    return typeof obj.files === "object" && obj.files !== null ? (obj as TemplateDoc) : undefined;
+  }
+  return { files: obj };
+}
+
 export function fileTree(files: Record<string, unknown> | undefined): TreeNode[] {
   const root: TreeNode = { name: "", kind: "dir", children: [] };
 
