@@ -5,6 +5,7 @@ import { GhostCard, TemplateCard } from "@/components/TemplateCard";
 import { XRay } from "@/components/XRay";
 import { hub, sortByUpdated } from "@/lib/store";
 import { fileTree } from "@/lib/template";
+import { createCommand } from "@/lib/urls";
 
 export default async function Home() {
   const all = await hub.all();
@@ -52,7 +53,7 @@ export default async function Home() {
             <XRay
               title={`@${featured.owner}/${featured.name}`}
               tree={fileTree(featuredDoc.files)}
-              command={`npx skelpro create my-api @${featured.owner}/${featured.name}`}
+              command={createCommand(featured, featured.branches[0], true, "my-api")}
             />
           )}
         </div>
@@ -86,7 +87,7 @@ export default async function Home() {
             <div className="step">
               <span className="step__num">03</span>
               <h3>Anyone raises it</h3>
-              <p>People and their agents scaffold it in one command. Agents show you the author and commit, and wait for your OK.</p>
+              <p>People and their agents scaffold it in one command, pinned to the exact commit they reviewed.</p>
               <span className="step__quip">Bones in, project out.</span>
             </div>
           </div>
@@ -120,20 +121,18 @@ export default async function Home() {
               <div>
                 <span className="eyebrow">From the terminal</span>
                 <h2 className="section__title">Dig one up</h2>
-                <p className="section__sub">Search, pin to the commit you reviewed, and scaffold. Private skeletons need a passcode, entered once.</p>
+                <p className="section__sub">
+                  Open a skeleton, copy its pinned command, and raise it. Searching and private skeletons from the terminal are coming soon.
+                </p>
               </div>
             </div>
             <div className="terminal">
               <pre>
-                <span className="c"># find a skeleton</span>
+                <span className="c"># copy the command from a skeleton&rsquo;s page; it&rsquo;s pinned to one commit</span>
                 {"\n"}
-                <span className="p">$ </span>npx skelpro search api{"\n\n"}
-                <span className="c"># raise it, pinned so the bones never shift</span>
-                {"\n"}
-                <span className="p">$ </span>npx skelpro create my-api @skelpro/node-api#a518c37{"\n\n"}
-                <span className="c"># a private one: unlock the closet first</span>
-                {"\n"}
-                <span className="p">$ </span>npx skelpro unlock @team/acme-api
+                <span className="p">$ </span>npx -y skelpro create my-api https://raw.githubusercontent.com/skelpro/SKeletons/main/templates/node-api.json
+                {"\n\n"}
+                <span className="c"># coming soon: skelpro search api, @skelpro/node-api names, skelpro unlock</span>
               </pre>
             </div>
           </div>

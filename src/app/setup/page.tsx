@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CopyField } from "@/components/CopyField";
 import { installUrl } from "@/lib/github";
 import { getSession } from "@/lib/session";
 import { hub } from "@/lib/store";
@@ -29,14 +28,14 @@ export default async function Setup() {
           <h3>Pick a repo, or create one</h3>
           <p>
             Use any repo with a <code>templates/</code> folder. Public repo = public skeletons; private repo = skeletons in the
-            closet. Starting fresh? These names are a good default:
+            closet. Starting fresh? Create one:
           </p>
           <div className="actions">
             <a className="btn btn--sm" href={newRepo("SKeletons", "public")}>
               Create SKeletons
             </a>
             <a className="btn btn--outline btn--sm" href={newRepo("SKeletons-private", "private")}>
-              Create SKeletons-private
+              Create a private repo
             </a>
           </div>
         </li>
@@ -61,11 +60,13 @@ export default async function Setup() {
           <span className="step__num">03</span>
           <h3>Publish a skeleton</h3>
           <p>
-            Put template files in <code>templates/</code> and push, or let the CLI do it:
+            Put each template file in the repo&rsquo;s <code>templates/</code> folder, such as <code>templates/node-api.json</code>,
+            and push. Publishing straight from the CLI is coming soon.
           </p>
-          <div style={{ marginTop: 10 }}>
-            <CopyField label="Terminal" value="npx skelpro login && npx skelpro publish my-template.json" dark />
-          </div>
+          <p className="muted small" style={{ marginTop: 8 }}>
+            Give each template a name you haven&rsquo;t used in your other repos. If two repos have the same name, the hub keeps the
+            one in the repo that comes first alphabetically and skips the other.
+          </p>
         </li>
       </ol>
 
